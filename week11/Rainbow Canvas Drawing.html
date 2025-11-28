@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Lab 11 - Super Interactive Canvas & SVG</title>
+<style>
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: radial-gradient(circle, #fef9ff, #c1f0f6);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 50px;
+        padding: 30px;
+        justify-content: center;
+    }
+    h2 {
+        text-align: center;
+        color: #333;
+    }
+    canvas, svg {
+        border: 3px solid #333;
+        border-radius: 15px;
+        background: #fff;
+        box-shadow: 5px 5px 20px rgba(0,0,0,0.1);
+    }
+    #controls {
+        text-align: center;
+        margin-top: 10px;
+    }
+    button, input {
+        margin: 5px;
+        padding: 8px 12px;
+        font-size: 14px;
+        border-radius: 8px;
+        border: none;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+    button:hover, input:hover {
+        background: #333;
+        color: #fff;
+    }
+</style>
+</head>
+<body>
+
+<!-- Canvas Drawing App -->
+<div>
+    <h2>🌈 Rainbow Canvas Drawing</h2>
+    <canvas id="drawingCanvas" width="400" height="400"></canvas>
+    <div id="controls">
+        <label>Brush Size: <input type="number" id="brushSize" value="4" min="1" max="30"></label>
+        <button onclick="clearCanvas()">Clear</button>
+        <button onclick="saveCanvas()">Save Image</button>
+    </div>
+</div>
+
+<!-- SVG Animation -->
+<div>
+    <h2>✨ Bouncing Balls Animation</h2>
+    <svg id="svgAnimation" width="400" height="200"></svg>
+</div>
+
+<script>
+    // ===== CANVAS RAINBOW DRAWING =====
+    const canvas = document.getElementById('drawingCanvas');
+    const ctx = canvas.getContext('2d');
+    const brushSize = document.getElementById('brushSize');
+    let drawing = false;
+    let hue = 0; // for rainbow effect
+
+    canvas.addEventListener('mousedown', e => {
+        drawing = true;
+        ctx.beginPath();
+        ctx.moveTo(e.offsetX, e.offsetY);
+    });
+
+    canvas.addEventListener('mousemove', e => {
+        if (!drawing) return;
+        ctx.lineTo(e.offsetX, e.offsetY);
+        ctx.strokeStyle = `hsl(${hue}, 100%, 50%)`; // rainbow color
+        ctx.lineWidth = brushSize.value;
+        ctx.lineCap = 'round';
+        ctx.shadowBlur = 10; // glow effect
+        ctx.shadowColor = `hsl(${hue}, 100%, 50%)`;
+        ctx.stroke();
+        hue = (hue + 1) % 360; // increment hue
+    });
+
+    canvas.addEventListener('mouseup', () => drawing = false);
+    canvas.addEventListener('mouseleave', () => drawing = false);
+
+    function clearCanvas() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function saveCanvas() {
+        const link = document.createElement('a');
+        link.download = 'rainbow_drawing.png';
+        link.href = canvas.toDataURL();
+        link.click();
+    }
+
+    // ===== SVG BOUNCING BALLS =====
+    const svg = document.getElementById('svgAnimation');
+    const balls = [];
+
+    // Create multiple balls
+    for(let i=0; i<6; i++){
+        const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        circle.setAttribute('cx', Math.random()*360 + 20);
+        circle.setAttribute('cy', Math.random()*180 + 10);
+        circle.setAttribute('r', 15 + Math.random()*10);
+        circle.setAttribute('fill', `hsl(${Math.random()*360}, 80%, 60%)`);
+        svg.appendChild(circle);
+        balls.push({
+            el: circle,
+            x: parseFloat(circle.getAttribute('cx')),
+            y: parseFloat(circle.getAttribute('cy')),
+            dx: (Math.random()*4 + 2) * (Math.random()<0.5?1:-1),
+            dy: (Math.random()*3 + 2) * (Math.random()<0.5?1:-1)
+        });
+    }
+
+    function animateBalls() {
+        balls.forEach(ball => {
+            ball.x += ball.dx;
+            ball.y += ball.dy;
+
+            if(ball.x < 20 || ball.x > 380) ball.dx *= -1;
+            if(ball.y < 20 || ball.y > 180) ball.dy *= -1;
+
+            ball.el.setAttribute('cx', ball.x);
+            ball.el.setAttribute('cy', ball.y);
+            // change color dynamically
+            const hue = (ball.x + ball.y) % 360;
+            ball.el.setAttribute('fill', `hsl(${hue}, 80%, 60%)`);
+        });
+
+        requestAnimationFrame(animateBalls);
+    }
+
+    animateBalls();
+</script>
+</body>
+</html>
